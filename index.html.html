@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Sirya — 18 Anni</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Alex+Brush&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Cinzel:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-deep: #340812;
+      --gold-light: #f6e2b3;
+      --gold-main: #e2be79;
+      --gold-shadow: rgba(226, 190, 121, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--gold-main);
+      font-family: 'Cormorant Garamond', Georgia, serif;
+    }
+
+    /* Sfondo bordeaux/vinaccia effetto acquerello */
+    .watercolor-canvas {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(circle at 18% 15%, rgba(114, 24, 42, 0.78) 0%, transparent 48%),
+        radial-gradient(circle at 82% 22%, rgba(42, 5, 13, 0.88) 0%, transparent 52%),
+        radial-gradient(circle at 75% 82%, rgba(105, 22, 39, 0.70) 0%, transparent 50%),
+        radial-gradient(circle at 22% 85%, rgba(38, 4, 11, 0.92) 0%, transparent 55%),
+        radial-gradient(ellipse at 50% 50%, #561120 0%, #370812 70%, #24040b 100%);
+    }
+
+    .watercolor-texture {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      opacity: 0.36;
+      pointer-events: none;
+      mix-blend-mode: overlay;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.035' numOctaves='5' seed='14' result='noise'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0 0.2 0 0 0  0 0 0.3 0 0  0 0 0 0.85 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)'/%3E%3C/svg%3E");
+    }
+
+    .watercolor-blotches {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      opacity: 0.28;
+      pointer-events: none;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 600 600' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='wash'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.012' numOctaves='4' seed='7'/%3E%3CfeDisplacementMap in='SourceGraphic' scale='45'/%3E%3C/filter%3E%3Cg filter='url(%23wash)'%3E%3Ccircle cx='110' cy='120' r='160' fill='%231d0208' opacity='0.55'/%3E%3Ccircle cx='500' cy='160' r='190' fill='%237a1b2e' opacity='0.45'/%3E%3Ccircle cx='460' cy='510' r='180' fill='%231c0207' opacity='0.6'/%3E%3Ccircle cx='140' cy='490' r='150' fill='%2372182b' opacity='0.4'/%3E%3C/g%3E%3C/svg%3E");
+      background-size: cover;
+    }
+
+    .gold-frame {
+      position: fixed;
+      inset: 14px;
+      border: 1px solid rgba(226, 190, 121, 0.24);
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    /* Animazioni di transizione eleganti tra le schermate */
+    @keyframes pageFadeIn {
+      0% {
+        opacity: 0;
+        transform: translateY(18px) scale(0.985);
+        filter: blur(4px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+        filter: blur(0);
+      }
+    }
+
+    @keyframes veilFlash {
+      0% { opacity: 0.45; }
+      100% { opacity: 0; }
+    }
+
+    .pages-container {
+      position: relative;
+      z-index: 2;
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+    }
+
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      padding: 34px 24px 72px;
+      text-align: center;
+    }
+
+    /* Velo dorato/vinaccia che sfuma all'ingresso di ogni pagina */
+    .screen::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 50%, rgba(226, 190, 121, 0.14), rgba(28, 3, 9, 0.55));
+      opacity: 0;
+      z-index: 4;
+    }
+
+    #pagina-1 {
+      display: flex;
+      animation: pageFadeIn 1.15s cubic-bezier(0.19, 1, 0.22, 1) both;
+    }
+
+    #pagina-2:target,
+    #pagina-3:target,
+    #pagina-4:target {
+      display: flex;
+      animation: pageFadeIn 1.15s cubic-bezier(0.19, 1, 0.22, 1) both;
+    }
+
+    #pagina-2:target::before,
+    #pagina-3:target::before,
+    #pagina-4:target::before {
+      animation: veilFlash 1.05s ease-out forwards;
+    }
+
+    body:has(#pagina-2:target) #pagina-1,
+    body:has(#pagina-3:target) #pagina-1,
+    body:has(#pagina-4:target) #pagina-1 {
+      display: none;
+    }
+
+    /* Pallini navigazione */
+    .nav-dots {
+      display: flex;
+      gap: 12px;
+      z-index: 5;
+      margin-top: 4px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      border: 1px solid var(--gold-main);
+      background: transparent;
+      text-decoration: none;
+      transition: transform 0.35s ease, background-color 0.35s ease;
+    }
+
+    .dot.active {
+      background: var(--gold-light);
+      box-shadow: 0 0 8px var(--gold-shadow);
+      transform: scale(1.25);
+    }
+
+    .center-content {
+      flex: 1;
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 8px 18px;
+      overflow: visible;
+    }
+
+    /* Tipografia Oro Caldo */
+    .gold-text {
+      color: #ebd094;
+      background: linear-gradient(135deg, #f7e6be 0%, #dfb86f 48%, #f4dfa8 75%, #c79a4b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 2px 18px rgba(235, 198, 126, 0.16);
+    }
+
+    .font-secondary {
+      font-family: 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+      text-transform: uppercase;
+      letter-spacing: 0.34em;
+      font-weight: 400;
+    }
+
+    .font-calligraphic {
+      font-family: 'Alex Brush', 'Brush Script MT', cursive;
+      font-weight: 400;
+      line-height: 1.25;
+    }
+
+    .title-name {
+      font-size: clamp(2.1rem, 7vw, 2.8rem);
+      letter-spacing: 0.42em;
+      margin-right: -0.42em;
+      margin-bottom: 6px;
+    }
+
+    .title-age {
+      font-size: clamp(2.8rem, 10vw, 3.8rem);
+      line-height: 1.28;
+      margin-bottom: 20px;
+      padding: 4px 24px;
+      overflow: visible;
+      white-space: nowrap;
+    }
+
+    .divider {
+      width: 64px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--gold-main), transparent);
+      margin: 0 auto 20px;
+      opacity: 0.78;
+    }
+
+    .quote-text {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(1.12rem, 4.1vw, 1.32rem);
+      line-height: 1.62;
+      color: var(--gold-light);
+      max-width: 350px;
+      margin-bottom: 30px;
+    }
+
+    .btn-gold {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 13px 26px;
+      border: 1px solid rgba(226, 190, 121, 0.82);
+      background: rgba(226, 190, 121, 0.13);
+      color: var(--gold-light);
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.8rem;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.28);
+      transition: transform 0.25s ease, background-color 0.25s ease;
+    }
+
+    .btn-gold:active {
+      transform: scale(0.97);
+      background: rgba(226, 190, 121, 0.24);
+    }
+
+    .section-kicker {
+      font-size: 0.78rem;
+      letter-spacing: 0.32em;
+      color: var(--gold-main);
+      opacity: 0.88;
+      margin-bottom: 14px;
+    }
+
+    .detail-date {
+      font-size: clamp(1.75rem, 6.2vw, 2.35rem);
+      letter-spacing: 0.26em;
+      margin-right: -0.26em;
+      margin-bottom: 8px;
+    }
+
+    .detail-time {
+      font-family: 'Alex Brush', 'Brush Script MT', cursive;
+      font-size: clamp(2.0rem, 6.8vw, 2.65rem);
+      line-height: 1.28;
+      margin-bottom: 16px;
+      padding: 2px 20px;
+      overflow: visible;
+      white-space: nowrap;
+    }
+
+    .detail-location {
+      font-size: clamp(1.18rem, 4.4vw, 1.48rem);
+      letter-spacing: 0.24em;
+      margin-right: -0.24em;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .detail-address {
+      font-size: 0.88rem;
+      line-height: 1.5;
+      letter-spacing: 0.08em;
+      color: var(--gold-light);
+      opacity: 0.88;
+      max-width: 310px;
+      margin-bottom: 24px;
+    }
+
+    /* PAGINA 3: DRESS CODE */
+    .dresscode-title {
+      font-size: clamp(2.05rem, 7.2vw, 2.7rem);
+      line-height: 1.25;
+      margin-bottom: 6px;
+      padding: 2px 16px;
+      white-space: nowrap;
+    }
+
+    .dresscode-style {
+      font-size: clamp(0.95rem, 3.5vw, 1.22rem);
+      letter-spacing: 0.22em;
+      margin-right: -0.22em;
+      margin-bottom: 12px;
+    }
+
+    .dresscode-note {
+      font-family: 'Cormorant Garamond', Georgia, serif;
+      font-style: italic;
+      font-size: clamp(0.94rem, 3.3vw, 1.08rem);
+      line-height: 1.62;
+      color: var(--gold-light);
+      opacity: 0.92;
+      max-width: 300px;
+      margin-bottom: 20px;
+    }
+
+    .palette-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .swatch {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      border: 1px solid rgba(226, 190, 121, 0.65);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
+    }
+
+    .rsvp-heading {
+      font-size: clamp(1.45rem, 5.2vw, 1.9rem);
+      letter-spacing: 0.28em;
+      margin-right: -0.28em;
+      margin-bottom: 12px;
+    }
+
+    .rsvp-sub {
+      font-style: italic;
+      font-size: 1.06rem;
+      color: var(--gold-light);
+      opacity: 0.92;
+      margin-bottom: 22px;
+      max-width: 320px;
+    }
+
+    .rsvp-buttons {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      width: 100%;
+      max-width: 310px;
+    }
+
+    .btn-rsvp-yes {
+      background: rgba(226, 190, 121, 0.22);
+      border-color: var(--gold-light);
+      font-weight: 600;
+    }
+
+    .btn-rsvp-no {
+      border-color: rgba(226, 190, 121, 0.42);
+      color: rgba(246, 226, 179, 0.85);
+      font-size: 0.76rem;
+    }
+
+    /* Barra navigazione sollevata più in alto per essere comodissima da cliccare */
+    .bottom-nav {
+      position: fixed;
+      left: 50%;
+      bottom: 64px;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: calc(100% - 56px);
+      max-width: 360px;
+      z-index: 6;
+    }
+
+    .nav-link {
+      color: var(--gold-light);
+      background: rgba(34, 4, 10, 0.55);
+      border: 1px solid rgba(226, 190, 121, 0.35);
+      border-radius: 2px;
+      font-family: 'Cinzel', Georgia, serif;
+      font-size: 0.74rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      text-decoration: none;
+      padding: 10px 14px;
+    }
+
+    .nav-link.hidden {
+      visibility: hidden;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="watercolor-canvas"></div>
+  <div class="watercolor-blotches"></div>
+  <div class="watercolor-texture"></div>
+  <div class="gold-frame"></div>
+
+  <main class="pages-container">
+
+    <!-- PAGINA 1: L'APERTURA -->
+    <section class="screen" id="pagina-1">
+      <div class="nav-dots">
+        <a href="#pagina-1" class="dot active" aria-label="Pagina 1"></a>
+        <a href="#pagina-2" class="dot" aria-label="Pagina 2"></a>
+        <a href="#pagina-3" class="dot" aria-label="Pagina 3"></a>
+        <a href="#pagina-4" class="dot" aria-label="Pagina 4"></a>
+      </div>
+
+      <div class="center-content">
+        <h1 class="font-secondary title-name gold-text">SIRYA</h1>
+        <div class="font-calligraphic title-age gold-text">18 anni</div>
+        <div class="divider"></div>
+        <p class="quote-text">
+          «Ci sono momenti che diventano indimenticabili grazie alle persone con cui scegliamo di viverli.<br>
+          Mi piacerebbe averti accanto nel mio.»
+        </p>
+        <a href="#pagina-2" class="btn-gold">
+          APRI IL TUO INVITO ✦
+        </a>
+      </div>
+
+      <nav class="bottom-nav">
+        <span class="nav-link hidden">← Indietro</span>
+        <span class="nav-link hidden">Avanti →</span>
+      </nav>
+    </section>
+
+    <!-- PAGINA 2: I DETTAGLI -->
+    <section class="screen" id="pagina-2">
+      <div class="nav-dots">
+        <a href="#pagina-1" class="dot" aria-label="Pagina 1"></a>
+        <a href="#pagina-2" class="dot active" aria-label="Pagina 2"></a>
+        <a href="#pagina-3" class="dot" aria-label="Pagina 3"></a>
+        <a href="#pagina-4" class="dot" aria-label="Pagina 4"></a>
+      </div>
+
+      <div class="center-content">
+        <div class="font-secondary section-kicker">Save the Date</div>
+        <div class="divider"></div>
+        <h2 class="font-secondary detail-date gold-text">7 MARZO 2027</h2>
+        <div class="detail-time gold-text">Ore 20:00</div>
+        <div class="divider"></div>
+        <div class="font-secondary detail-location gold-text">
+          <span>📍</span> PARCO LAURITO
+        </div>
+        <div class="detail-address">
+          S.P. 54 Francavilla F.na - Manduria km. 5,00<br>
+          72024 Oria (BR)
+        </div>
+
+        <a
+          class="btn-gold"
+          href="https://www.google.com/maps/search/?api=1&query=S.P.+54+FRANCAVILLA+F.NA+-+MANDURIA+KM.+5,00,+72024+Oria+BR"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          APRI SU GOOGLE MAPS ✦
+        </a>
+      </div>
+
+      <nav class="bottom-nav">
+        <a href="#pagina-1" class="nav-link">← Indietro</a>
+        <a href="#pagina-3" class="nav-link">Avanti →</a>
+      </nav>
+    </section>
+
+    <!-- PAGINA 3: DRESS CODE -->
+    <section class="screen" id="pagina-3">
+      <div class="nav-dots">
+        <a href="#pagina-1" class="dot" aria-label="Pagina 1"></a>
+        <a href="#pagina-2" class="dot" aria-label="Pagina 2"></a>
+        <a href="#pagina-3" class="dot active" aria-label="Pagina 3"></a>
+        <a href="#pagina-4" class="dot" aria-label="Pagina 4"></a>
+      </div>
+
+      <div class="center-content">
+        <div class="font-secondary section-kicker">Lo stile della serata</div>
+        <h2 class="font-calligraphic dresscode-title gold-text">Dress Code</h2>
+        <div class="divider"></div>
+        <div class="font-secondary dresscode-style gold-text">BLACK &amp; GOLD</div>
+        <p class="dresscode-note">
+          Per le ragazze: total black con accessori oro.<br>
+          Per i ragazzi: total black / bianco-nero.
+        </p>
+
+        <div class="palette-row" aria-hidden="true">
+          <span class="swatch" style="background:#14080b;"></span>
+          <span class="swatch" style="background:#d9b36c;"></span>
+          <span class="swatch" style="background:#f3e2bc;"></span>
+          <span class="swatch" style="background:#ffffff;"></span>
+        </div>
+
+        <a href="#pagina-4" class="btn-gold">
+          CONFERMA PRESENZA ✦
+        </a>
+      </div>
+
+      <nav class="bottom-nav">
+        <a href="#pagina-2" class="nav-link">← Indietro</a>
+        <span class="nav-link hidden">Avanti →</span>
+      </nav>
+    </section>
+
+    <!-- PAGINA 4: IL SONDAGGIO -->
+    <section class="screen" id="pagina-4">
+      <div class="nav-dots">
+        <a href="#pagina-1" class="dot" aria-label="Pagina 1"></a>
+        <a href="#pagina-2" class="dot" aria-label="Pagina 2"></a>
+        <a href="#pagina-3" class="dot" aria-label="Pagina 3"></a>
+        <a href="#pagina-4" class="dot active" aria-label="Pagina 4"></a>
+      </div>
+
+      <div class="center-content">
+        <div class="font-secondary section-kicker">R.S.V.P.</div>
+        <h2 class="font-secondary rsvp-heading gold-text">SARAI DEI NOSTRI?</h2>
+        <div class="divider"></div>
+        <p class="rsvp-sub">Scegli la tua risposta per confermare la partecipazione al mio 18° compleanno</p>
+
+        <div class="rsvp-buttons">
+          <a
+            class="btn-gold btn-rsvp-yes"
+            href="https://wa.me/393203583185?text=%E2%9D%A4%EF%B8%8F%20S%C3%8C%2C%20CI%20SAR%C3%92%21%20%E2%80%94%20Ciao%20Sirya%21%20Confermo%20che%20ci%20sar%C3%B2%20al%20tuo%2018%C2%B0%20il%207%20marzo."
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            ❤️ SÌ, CI SARÒ!
+          </a>
+          <a
+            class="btn-gold btn-rsvp-no"
+            href="https://wa.me/393203583185?text=NON%20POTR%C3%92%20ESSERCI%20%E2%80%94%20Ciao%20Sirya%2C%20purtroppo%20non%20potr%C3%B2%20esserci%20al%20tuo%2018%C2%B0%20il%207%20marzo."
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            NON POTRÒ ESSERCI
+          </a>
+        </div>
+      </div>
+
+      <nav class="bottom-nav">
+        <a href="#pagina-3" class="nav-link">← Indietro</a>
+        <span class="nav-link hidden">Ricomincia ↺</span>
+      </nav>
+    </section>
+
+  </main>
+</body>
+</html>
